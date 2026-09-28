@@ -4,7 +4,7 @@
 |---|---|---|---|
 | [Home](Home) | [Usage Guide](Usage-Guide) | [Architecture](Architecture) | [**Repository**](Repository) |
 | [Installation](Installation) | [Conversion Methods](Conversion-Methods) | [XDVDFS Technical Docs](XDVDFS-Technical-Documentation) | [Building from Source](Building-from-Source) |
-| | [XISO Explorer](XISO-Explorer) | [Troubleshooting & FAQ](Troubleshooting-and-FAQ) | |
+| | [XISO Explorer](XISO-Explorer) | [Troubleshooting & FAQ](Troubleshooting-and-FAQ) | [**Release Notes**](Release-Notes) |
 
 ---
 
@@ -31,21 +31,23 @@ This page describes the repository itself: where things live, how releases are m
 │   ├── Architecture.md
 │   ├── XDVDFS-Technical-Documentation.md
 │   ├── Building-from-Source.md
+│   ├── Release-Notes.md                   Full version history
 │   ├── Repository.md                      This page
 │   └── _Sidebar.md                        Sidebar menu (GitHub wiki)
 ├── BatchConvertIsoToXiso/                 Main WPF application project
 │   ├── Interfaces/                        Service contracts
 │   ├── Models/                            DTOs and enums
 │   ├── Services/                          All business logic
-│   │   └── XisoServices/                  XDVDFS parser + native engine
+│   │   ├── XisoSharpService.cs            XISO conversion via the XISOSharp library
+│   │   └── XisoIntegrityService.cs        Integrity validation via XISOSharp
 │   ├── MainWindow*.cs                     Partial classes for the main window
-│   ├── extract-xiso.exe, xdvdfs.exe       Bundled external conversion tools
 │   ├── bchunk.exe, 7za.exe                Bundled helper tools
 │   └── BatchConvertIsoToXiso.csproj
 ├── BatchConvertIsoToXiso.Tests/           xUnit + Moq test project
 ├── CSharp_BatchConvertIsoToXiso.sln       Solution file
 ├── global.json                            Pins the .NET SDK version
 ├── ReadMe.md                              Repository front page
+├── WhatsNew.md                            Highlights of the latest release
 ├── LICENSE.txt                            GNU GPL v3.0
 └── screenshot*.png                        Screenshots used by the ReadMe
 ```
@@ -54,7 +56,7 @@ This page describes the repository itself: where things live, how releases are m
 
 - The primary branch is **`master`**.
 - **Releases** are tagged on GitHub and published on the [Releases](https://github.com/purelogiccode/BatchConvertIsoToXiso/releases) page with ready-to-run ZIP archives.
-- **Versioning:** `MAJOR.MINOR.PATCH` (currently 2.7.2). The application's update checker compares its version against the latest release tag on GitHub, so published tags must follow the `vMAJOR.MINOR.PATCH` convention.
+- **Versioning:** `MAJOR.MINOR.PATCH` (currently 2.8.0). Releases are tagged `release_MAJOR.MINOR.PATCH` (for example `release_2.7.1`). The application's update checker extracts the numeric version from the latest release tag, so keep the `MAJOR.MINOR.PATCH` part intact.
 
 ## Contributing
 
@@ -67,7 +69,7 @@ Contributions are welcome!
 3. Open a new issue including:
    - Application version (visible in the About window)
    - Windows version and architecture (x64/ARM64)
-   - The conversion method used
+   - The input format used (`.iso`, archive, or CUE/BIN)
    - The relevant lines from the in-application log
 
 ### Submitting Changes
@@ -99,14 +101,21 @@ The `docs/` folder doubles as the repository wiki:
 
 When adding features, please update the relevant documentation pages in the same pull request.
 
+## Continuous Integration
+
+| Workflow | Trigger | Purpose |
+|:---|:---|:---|
+| **CI** (`.github/workflows/ci.yml`) | Push / PR to `master` | Restores, builds in Release, runs the xUnit suite, and uploads portable `win-x64` / `win-arm64` publish artifacts |
+| **Update Wiki** (`.github/workflows/wiki.yml`) | Push to `docs/**` (or manual) | Copies the documentation into the GitHub wiki and rewrites internal links. Requires a `WIKI_TOKEN` repository secret (PAT with `repo` scope); skips with a notice when the secret is absent |
+
+**GitHub Pages** is built automatically by GitHub from the `master` branch `/docs` folder and is published at <https://purelogiccode.github.io/BatchConvertIsoToXiso/> — no workflow is required for it.
+
 ## License
 
 This project is licensed under the **GNU General Public License v3.0** — see [LICENSE.txt](https://github.com/purelogiccode/BatchConvertIsoToXiso/blob/master/LICENSE.txt) for the full text. By contributing, you agree that your contributions are licensed under the same license.
 
 ## Acknowledgements
 
-- **[extract-xiso](https://github.com/XboxDev/extract-xiso)** — XboxDev team
-- **[xdvdfs](https://github.com/antangelo/xdvdfs)** — antangelo
-- **[XboxKit by Deterous](https://github.com/Deterous/XboxKit)** — basis of the native engine, significantly enhanced
+- **[XISOSharp](https://github.com/purelogiccode/XISOSharp)** — XISO/XDVDFS library powering conversion, integrity testing, and exploration
 - **[bchunk](https://github.com/extramaster/bchunk)** — CUE/BIN conversion
 - **[SharpCompress](https://github.com/adamhathcock/sharpcompress)** — archive extraction
